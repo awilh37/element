@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Element Are You? - A Personality Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .element-card {
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-4">
+
+    <div id="quiz-container" class="w-full max-w-xl mx-auto bg-gray-800 rounded-xl shadow-2xl overflow-hidden transition-all duration-500">
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="p-8 md:p-12 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-cyan-400 mb-4">What Element Are You?</h1>
+            <p class="text-lg md:text-xl text-gray-300 mb-8">Discover your inner element with this scientifically "accurate" personality quiz!</p>
+            <button onclick="startQuiz()" class="bg-cyan-500 hover:bg-cyan-600 text-gray-900 font-bold py-3 px-8 rounded-full text-lg transition-transform transform hover:scale-105 duration-300">
+                Start the Quiz
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden p-8 md:p-10">
+            <div id="progress-bar-container" class="w-full bg-gray-700 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-cyan-400 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <h2 id="question" class="text-2xl md:text-3xl font-bold mb-8 text-center"></h2>
+            <div id="answers" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Answers will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden p-8 md:p-12 text-center">
+            <p class="text-lg text-gray-400 mb-2">You are...</p>
+            <div id="element-result-card" class="element-card relative p-6 rounded-lg shadow-lg mb-6 text-white border-2 border-cyan-400" style="background-image: linear-gradient(rgba(14, 21, 35, 0.8), rgba(14, 21, 35, 0.9));">
+                 <div class="flex justify-between items-center mb-4">
+                    <span id="result-atomic-number" class="text-2xl font-bold text-gray-300"></span>
+                    <span id="result-symbol" class="text-7xl font-bold text-cyan-400"></span>
+                </div>
+                <h2 id="result-name" class="text-4xl font-bold mb-4"></h2>
+                <p id="result-description" class="text-md text-gray-200"></p>
+            </div>
+            <button onclick="restartQuiz()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-full text-lg transition-transform transform hover:scale-105 duration-300">
+                Try Again
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "It's Friday night. What's your ideal plan?",
+                answers: [
+                    { text: "Hosting a big, energetic party for everyone I know.", element: "O" },
+                    { text: "Quietly observing from the corner of a sophisticated gala.", element: "He" },
+                    { text: "Lighting up the dance floor at a vibrant club.", element: "Ne" },
+                    { text: "Building something cool in my garage or workshop.", element: "Fe" },
+                ]
+            },
+            {
+                question: "What's your role in a group project?",
+                answers: [
+                    { text: "The foundation. I connect everyone's ideas together.", element: "C" },
+                    { text: "The leader. I'm strong and reliable, the core of the team.", element: "Fe" },
+                    { text: "The spark. I bring the high-energy ideas that get things going.", element: "U" },
+                    { text: "The diplomat. I make sure everyone bonds and works well together.", element: "O" },
+                ]
+            },
+            {
+                question: "How do you react under pressure?",
+                answers: [
+                    { text: "I'm extremely stable and unbothered. Nothing gets to me.", element: "Au" },
+                    { text: "I might have an explosive reaction if pushed too far.", element: "H" },
+                    { text: "Pressure? I just float above it all.", element: "He" },
+                    { text: "I become intensely focused and radiate energy.", element: "U" },
+                ]
+            },
+            {
+                question: "Choose a superpower.",
+                answers: [
+                    { text: "The power to create unbreakable bonds.", element: "C" },
+                    { text: "To be the center of attention and shine brilliantly.", element: "Ne" },
+                    { text: "Incredible, foundational strength.", element: "Fe" },
+                    { text: "To be incredibly valuable and desired by all.", element: "Au" },
+                ]
+            },
+            {
+                question: "What's your life motto?",
+                answers: [
+                    { text: "Simplicity is the ultimate sophistication.", element: "H" },
+                    { text: "Stay positive, stay light.", element: "He" },
+                    { text: "I am the basis for great things.", element: "C" },
+                    { text: "I'm essential. Without me, things fall apart.", element: "O" },
+                ]
+            },
+            {
+                question: "You're known for being...",
+                answers: [
+                    { text: "A bit of a loner, but with huge potential.", element: "H" },
+                    { text: "Valuable, stable, and a classic.", element: "Au" },
+                    { text: "Powerful and intense, maybe a little intimidating.", element: "U" },
+                    { text: "The flashiest, most eye-catching person in the room.", element: "Ne" },
+                ]
+            }
+        ];
+
+        const elementPersonalities = {
+            H: { name: "Hydrogen", symbol: "H", atomic: 1, description: "You are The Pioneer. As the most fundamental element, you're a bit of a loner but full of explosive potential. You're the start of everything, a true original with a simple yet powerful nature." },
+            He: { name: "Helium", symbol: "He", atomic: 2, description: "You are The Noble Observer. Lighthearted and unreactive, you tend to float above the drama of everyday life. You're happy in your own company and have a cheerful, uplifting presence that rarely goes unnoticed." },
+            C: { name: "Carbon", symbol: "C", atomic: 6, description: "You are The Connector. You're the foundation of life itself, capable of forming strong and lasting bonds with almost anyone. Your versatility is your greatest strength, able to be as soft as a pencil or as tough as a diamond." },
+            O: { name: "Oxygen", symbol: "O", atomic: 8, description: "You are The Social Catalyst. You're essential to everyone around you and have a knack for bringing groups to life. You're highly reactive and form strong bonds, but you can have a sharp, cutting side if provoked." },
+            Ne: { name: "Neon", symbol: "Ne", atomic: 10, description: "You are The Bright Light. You love to stand out and bring vibrant energy to any situation. When you're in your element, you shine brilliantly, grabbing everyone's attention and lighting up the darkest of rooms." },
+            Fe: { name: "Iron", symbol: "Fe", atomic: 26, description: "You are The Workhorse. Strong, reliable, and absolutely essential to modern life, you are the backbone of any project or team. You're incredibly resilient, though you can get a little 'rusty' if you don't stay active." },
+            Au: { name: "Gold", symbol: "Au", atomic: 79, description: "You are The Royal. Stable, admired, and highly valued, you don't react to just anything. You have a timeless quality and a natural charisma that draws people to you. You know your worth and carry yourself with grace." },
+            U: { name: "Uranium", symbol: "U", atomic: 92, description: "You are The Powerhouse. You possess an intense, concentrated energy that can be awe-inspiring. You're a force of nature, though a bit unstable at times. People know that you're not to be taken lightly." },
+        };
+        
+        // DOM elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionEl = document.getElementById('question');
+        const answersEl = document.getElementById('answers');
+        const progressBar = document.getElementById('progress-bar');
+        
+        let currentQuestionIndex = 0;
+        let scores = {};
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            scores = { H: 0, He: 0, C: 0, O: 0, Ne: 0, Fe: 0, Au: 0, U: 0 };
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionEl.innerText = currentQuestion.question;
+            answersEl.innerHTML = '';
+            
+            // Update progress bar
+            const progress = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            currentQuestion.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.innerText = answer.text;
+                button.classList.add('bg-gray-700', 'p-4', 'rounded-lg', 'text-left', 'hover:bg-cyan-500', 'hover:text-gray-900', 'transition-colors', 'duration-200');
+                button.onclick = () => selectAnswer(answer.element);
+                answersEl.appendChild(button);
+            });
+        }
+
+        function selectAnswer(element) {
+            scores[element]++;
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                displayQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            // Update progress bar to full
+            progressBar.style.width = '100%';
+
+            // Simple calculation: find the element with the highest score
+            let maxScore = 0;
+            let resultElementKey = 'H';
+            for (const element in scores) {
+                if (scores[element] > maxScore) {
+                    maxScore = scores[element];
+                    resultElementKey = element;
+                }
+            }
+
+            const result = elementPersonalities[resultElementKey];
+            
+            document.getElementById('result-name').innerText = result.name;
+            document.getElementById('result-symbol').innerText = result.symbol;
+            document.getElementById('result-atomic-number').innerText = result.atomic;
+            document.getElementById('result-description').innerText = result.description;
+
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+        }
+
+        function restartQuiz() {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            progressBar.style.width = '0%';
+        }
+
+    </script>
+</body>
+</html>
